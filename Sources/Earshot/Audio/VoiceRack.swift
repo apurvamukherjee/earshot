@@ -25,9 +25,11 @@ final class VoiceRack: @unchecked Sendable {
     func apply(_ wanted: [pid_t: Wanted], fresh: Bool) async -> Result {
         await withCheckedContinuation { continuation in
             queue.async { [self] in
-                voices = voices.filter { pid, voice in
-                    guard !fresh, let want = wanted[pid] else { return false }
-                    return voice.objects == want.objects && voice.replaces == want.replaces
+                for (pid, voice) in voices {
+                    if !fresh, let want = wanted[pid], voice.objects == want.objects, voice.replaces == want.replaces { continue }
+                    // Before its successor starts, or the app would be heard twice.
+                    voice.stop()
+                    voices[pid] = nil
                 }
                 var result = Result()
                 let outputUID = HAL.defaultOutputUID()

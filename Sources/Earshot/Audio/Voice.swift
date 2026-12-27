@@ -65,7 +65,8 @@ final class Voice: @unchecked Sendable {
         try AudioError.check(AudioDeviceStart(device, procedure), "starting the device")
     }
 
-    private func stop() {
+    /// Gives the app its own sound back. Safe to call twice.
+    func stop() {
         if device != 0 {
             if let procedure {
                 AudioDeviceStop(device, procedure)
