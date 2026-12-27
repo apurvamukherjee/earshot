@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" font-family="-apple-system,SF Pro Text,Helvetica,Arial,sans-serif" role="img" aria-label="A video window is covered by another window, and its sound turns soft and muffled">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c2c2e"/><stop offset="1" stop-color="#0a0a0b"/></linearGradient>
+<linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfcfd2"/></linearGradient>
+<clipPath id="scr"><rect x="150" y="34" width="380" height="216" rx="14"/></clipPath>
+<filter id="blur"><feGaussianBlur stdDeviation="0"><animate attributeName="stdDeviation" values="0;0;2.4;2.4;0;0" keyTimes="0;.22;.42;.72;.92;1" dur="7s" repeatCount="indefinite"/></feGaussianBlur></filter>
+</defs>
+<rect width="680" height="300" rx="22" fill="url(#bg)"/>
+<rect x="150" y="34" width="380" height="216" rx="14" fill="#fff" fill-opacity=".05" stroke="#fff" stroke-opacity=".16"/>
+<g clip-path="url(#scr)"><g filter="url(#blur)"><animate attributeName="opacity" values="1;1;.4;.4;1;1" keyTimes="0;.22;.42;.72;.92;1" dur="7s" repeatCount="indefinite"/>
+<rect x="196" y="94" width="116" height="96" rx="11" fill="url(#win)"/><circle cx="210" cy="108" r="3.2" fill="#3a3a3c"/><circle cx="221" cy="108" r="3.2" fill="#3a3a3c"/><circle cx="232" cy="108" r="3.2" fill="#3a3a3c"/><path d="M244 130v32l27-16z" fill="#1c1c1e"/><path d="M316 124a22.5 22.5 0 0 1 0 36" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-opacity="1"/><path d="M334 110a40.0 40.0 0 0 1 0 64" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-opacity="0.65"/><path d="M352 96a57.5 57.5 0 0 1 0 92" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-opacity="0.35"/></g>
+<g><animateTransform attributeName="transform" type="translate" values="360 0;360 0;0 0;0 0;360 0;360 0" keyTimes="0;.22;.42;.72;.92;1" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .2 1;0 0 1 1"/>
+<rect x="180" y="72" width="246" height="142" rx="11" fill="#48484a" fill-opacity=".93" stroke="#fff" stroke-opacity=".2"/>
+<rect x="198" y="104" width="150" height="6" rx="3" fill="#fff" fill-opacity=".28"/><rect x="198" y="121" width="196" height="6" rx="3" fill="#fff" fill-opacity=".28"/><rect x="198" y="138" width="120" height="6" rx="3" fill="#fff" fill-opacity=".28"/><rect x="198" y="155" width="178" height="6" rx="3" fill="#fff" fill-opacity=".28"/><rect x="198" y="172" width="92" height="6" rx="3" fill="#fff" fill-opacity=".28"/></g></g><text x="340" y="276" fill="#fff" fill-opacity=".55" font-size="13" text-anchor="middle">cover it and it plays from the next room</text>
+</svg>
