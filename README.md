@@ -22,7 +22,7 @@ Drag a video left and it plays from the left. Cover it and it plays from the nex
 
 ---
 
-> **Status: early.** The code is complete and its sound processing is tested, but it hasn't had a full listening test on a real Mac yet. There is no download to install; build it yourself below.
+> **Status: early.** Measured working on a MacBook Air's speakers with macOS 27.3. Bluetooth headphones, a second display and older versions of macOS haven't been tried yet. There is no download; build it yourself below.
 
 ## What it does
 
@@ -42,8 +42,21 @@ Drag a video left and it plays from the left. Cover it and it plays from the nex
 
 The menu shows your desktop in miniature, with the playing windows lit. Settings has two sliders, *Left and right* and *Next room*, and either can be turned off.
 
+## Measured
+
+A steady 500 Hz tone in a test window, read back from what Earshot sent to the speakers, at the default settings:
+
+| Window | Left ear | Right ear |
+|---|---|---|
+| On the left, in front | 100 % | 45 % |
+| On the right, covered | 25 % | 43 % |
+| In the centre, covered | 30 % | 30 % |
+
+Higher sounds drop further when covered, which is what makes them muffled. Moving between these left no gaps, and Earshot adds at most about 23 ms of delay. In a separate prototype, the same kind of tap ran beside another app listening to the Mac's sound, started in either order.
+
 ## Good to know
 
+- **Joining a call in a browser** while it plays takes up to a second to notice. After that all of the browser's sound is left alone until the call ends.
 - **A browser is one app.** macOS gives Earshot one sound per app, so two videos in two Chrome windows come from the same place: Chrome's front window.
 - **Speakers or headphones.** Left and right are easiest to hear on headphones.
 - **The first moment is unmoved.** When an app starts playing, Earshot needs a moment to pick it up, so its first instant plays as usual.
@@ -74,7 +87,7 @@ Earshot has no network code, no analytics and no account. Sound goes from the ap
 
 - `Sources/EarshotCore` is pure Swift with no AppKit or audio devices. `Placement` turns the windows on screen into left-right and depth. `Spatializer` moves the samples.
 - `Sources/Earshot/Audio` finds the apps that play and gives each a *voice*: a Core Audio process tap, joined to the speakers in a private aggregate device. The tap silences the app only while Earshot reads it, so if Earshot quits or crashes the app is heard again.
-- `Sources/Earshot/Stage` follows the windows. It looks often while something moves, rarely otherwise, and not at all when nothing plays.
+- `Sources/Earshot/Stage` follows the windows. It looks often while something moves, rarely otherwise, and not at all when no app uses sound.
 
 ## License
 
