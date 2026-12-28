@@ -50,6 +50,7 @@ final class Director {
     @ObservationIgnored private var lastApps: [pid_t: PlayingApp] = [:]
     @ObservationIgnored private var listeningSince: ContinuousClock.Instant?
     @ObservationIgnored private var movedAt = ContinuousClock.now
+    @ObservationIgnored private var refreshedAt = ContinuousClock.now
     @ObservationIgnored private var following: Task<Void, Never>?
     @ObservationIgnored private var applying: Task<Void, Never>?
     @ObservationIgnored private var watches: [PropertyWatch] = []
@@ -125,17 +126,23 @@ final class Director {
 
     // MARK: - Following windows
 
-    /// Runs only while there is a voice to move or a menu to draw. macOS sends no notification when another app's window
+    private var isNeeded: Bool { playing.isActive || !voices.isEmpty || watchers > 0 }
+
+    /// Runs only while an app plays or listens, or a picture of the desktop is open. macOS sends no notification when another app's window
     /// moves, short of the Accessibility permission, so this looks: often while something moves, rarely otherwise.
     private func follow() {
-        guard following == nil, !voices.isEmpty || watchers > 0 else { return }
+        guard following == nil, isNeeded else { return }
         following = Task {
-            while !voices.isEmpty || watchers > 0 {
+            while isNeeded {
                 look()
                 listen()
                 expire()
-                let busy = watchers > 0 || NSEvent.pressedMouseButtons != 0 || .now - movedAt < .seconds(1)
-                do { try await Task.sleep(for: .milliseconds(busy ? 33 : 250)) } catch { break }
+                if .now - refreshedAt > .seconds(1) {
+                    refreshedAt = .now
+                    playing.refresh()
+                }
+                let moving = NSEvent.pressedMouseButtons != 0 || .now - movedAt < .seconds(1)
+                do { try await Task.sleep(for: .milliseconds(moving ? 33 : watchers > 0 ? 100 : 250)) } catch { break }
             }
             following = nil
         }

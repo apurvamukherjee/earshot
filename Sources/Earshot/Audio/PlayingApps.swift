@@ -12,14 +12,19 @@ struct PlayingApp: Equatable {
     var isOnCall: Bool
 }
 
-/// Watches Core Audio's process list and says which apps play. Nothing runs between changes.
+/// Watches Core Audio's process list and says which apps play.
+///
+/// macOS announces when a process starts or stops using audio at all, but not when one that already plays opens the
+/// microphone, as a browser does on joining a call. So the director also calls `refresh` while something plays.
 @MainActor
 final class PlayingApps {
     private(set) var apps: [pid_t: PlayingApp] = [:]
+    /// Whether any app plays or listens. One that only listens may start to play without macOS announcing it.
+    private(set) var isActive = false
     var changed: (() -> Void)?
 
     private var listWatch: PropertyWatch?
-    private var processWatches: [AudioObjectID: [PropertyWatch]] = [:]
+    private var processWatches: [AudioObjectID: PropertyWatch] = [:]
 
     func start() {
         listWatch = PropertyWatch(kAudioHardwarePropertyProcessObjectList, of: HAL.system) { [weak self] in self?.listChanged() }
@@ -30,14 +35,12 @@ final class PlayingApps {
         let objects = Set(HAL.objects(kAudioHardwarePropertyProcessObjectList, of: HAL.system))
         processWatches = processWatches.filter { objects.contains($0.key) }
         for object in objects where processWatches[object] == nil {
-            processWatches[object] = [kAudioProcessPropertyIsRunningOutput, kAudioProcessPropertyIsRunningInput].map { selector in
-                PropertyWatch(selector, of: object) { [weak self] in self?.refresh() }
-            }
+            processWatches[object] = PropertyWatch(kAudioProcessPropertyIsRunning, of: object) { [weak self] in self?.refresh() }
         }
         refresh()
     }
 
-    private func refresh() {
+    func refresh() {
         var fresh: [pid_t: PlayingApp] = [:]
         var listening: Set<pid_t> = []
         for object in processWatches.keys {
@@ -53,8 +56,10 @@ final class PlayingApps {
             )].objects.insert(object)
         }
         for pid in listening { fresh[pid]?.isOnCall = true }
-        guard fresh != apps else { return }
+        let active = !fresh.isEmpty || !listening.isEmpty
+        guard fresh != apps || active != isActive else { return }
         apps = fresh
+        isActive = active
         changed?()
     }
 
