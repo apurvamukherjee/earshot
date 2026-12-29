@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:earshot}",
+            "name": "Debug Earshot",
+            "target": "Earshot",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug Earshot"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:earshot}",
+            "name": "Release Earshot",
+            "target": "Earshot",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release Earshot"
+        }
+    ]
+}
